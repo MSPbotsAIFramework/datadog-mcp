@@ -22,6 +22,8 @@ from datadog_mcp.logging_utils import logger as datadog_logger, reset_request_id
 from datadog_mcp.server import RequestCredentials, _credentials, build_mcp
 
 EXPECTED_TOOLS = {
+    "datadog_get_event": {"event_id"},
+    "datadog_list_events": set(),
     "datadog_search_monitors": set(),
     "datadog_get_monitor": {"monitor_id"},
     "datadog_mute_monitor": {"monitor_id"},
@@ -362,3 +364,57 @@ async def test_upstream_call_log_line_records_mapped_error_code_on_failure() -> 
     assert len(captured) == 1
     assert captured[0].status_code == 404
     assert captured[0].error_code == "not_found"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "suffix,args,path,params",
+    [
+        ("get_event", {"event_id": "ev-1"}, "events/ev-1", None),
+        (
+            "list_events",
+            {"cursor": "next"},
+            "events",
+            {"page[limit]": 50, "page[cursor]": "next"},
+        ),
+    ],
+)
+async def test_reviewed_routes(mcp, suffix, args, path, params):
+    from mcp.server.fastmcp import FastMCP
+    from datadog_mcp.tools.reviewed import register
+
+    name = "datadog_" + suffix
+    scoped = FastMCP()
+    api = AsyncMock()
+    api.__aenter__.return_value = api
+    record = {
+        "id": "ev-1",
+        "attributes": {
+            "timestamp": "t",
+            "status": "ok",
+            "message": "private",
+            "run_as": {"id": "private"},
+        },
+    }
+    api.request.return_value = {"data": [record] if params else record}
+    register(scoped, lambda n: api)
+    result = await _call(scoped, name, args)
+    expected = {"id":"ev-1","timestamp":"t"}
+    assert result == {"data": [expected] if params else expected}
+    api.request.assert_awaited_once_with("GET", "/api/v2/" + path, params=params)
+    if params is None:
+        record["id"] = "wrong"
+        assert "error" in await _call(scoped,name,args)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name,args", [
+    ("datadog_get_event", {"event_id": "ev-1"}),
+    ("datadog_list_events", {}),
+])
+async def test_event_reads_require_context(mcp, name, args):
+    with _mock_request() as request:
+        error = (await _call(mcp, name, args))["error"]
+        assert error["code"] == "not_configured"
+        assert error["retryable"] is False
+        request.assert_not_called()

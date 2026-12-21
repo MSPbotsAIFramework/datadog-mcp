@@ -147,12 +147,13 @@ def build_mcp() -> FastMCP:
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )
 
-    from datadog_mcp.tools import events, logs, metrics, monitors
+    from datadog_mcp.tools import events, logs, metrics, monitors, reviewed
 
     monitors.register(mcp, client_factory)
     logs.register(mcp, client_factory)
     metrics.register(mcp, client_factory)
     events.register(mcp, client_factory)
+    reviewed.register(mcp, client_factory)
 
     return mcp
 
