@@ -22,6 +22,7 @@ from datadog_mcp.logging_utils import logger as datadog_logger, reset_request_id
 from datadog_mcp.server import RequestCredentials, _credentials, build_mcp
 
 EXPECTED_TOOLS = {
+    "datadog_active_metric_page": set(), "datadog_monitor_page": set(),
     "datadog_get_event": {"event_id"},
     "datadog_list_events": set(),
     "datadog_search_monitors": set(),
