@@ -28,6 +28,7 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from datadog_mcp.tools import explicit
 from datadog_mcp.config import settings
 from datadog_mcp.api_client import DatadogClient
 from datadog_mcp.logging_utils import configure_logging, new_request_id, reset_request_id, set_request_id
@@ -192,7 +193,7 @@ async def health(_request) -> JSONResponse:
 
 def build_app() -> Starlette:
     configure_logging()
-    mcp = build_mcp()
+    mcp = build_mcp(check_grant=explicit.opened)
     mcp_asgi_app = mcp.streamable_http_app()  # creates mcp.session_manager as a side effect
 
     @asynccontextmanager
