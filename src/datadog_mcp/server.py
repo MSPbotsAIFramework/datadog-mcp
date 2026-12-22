@@ -17,6 +17,7 @@ section 1.3 / 3.3 / 7):
 from __future__ import annotations
 
 import contextvars
+from typing import Any
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
@@ -137,7 +138,7 @@ class CredentialsMiddleware:
             _credentials.reset(token)
 
 
-def build_mcp() -> FastMCP:
+def build_mcp(check_grant=None) -> FastMCP:
     mcp = FastMCP(
         "datadog-mcp",
         instructions=INSTRUCTIONS,
@@ -155,6 +156,27 @@ def build_mcp() -> FastMCP:
     events.register(mcp, client_factory)
     reviewed.register(mcp, client_factory)
     pages.register(mcp, client_factory)
+
+    from datadog_mcp.tools import generated
+
+    class _GeneratedClient:
+        """Closes the request-scoped DatadogClient after each spec-generated call."""
+
+        def __init__(self, name: str) -> None:
+            self._name = name
+
+        async def request(self, method: str, path: str, **kwargs: Any) -> Any:
+            async with client_factory(self._name) as client:
+                return await client.request(method, path, **kwargs)
+
+    def generated_factory():
+        try:
+            current_credentials()
+        except Exception:  # noqa: BLE001 - no credentials in context -> tools answer not_configured
+            return None
+        return _GeneratedClient("datadog_generated")
+
+    generated.register(mcp, generated_factory, check_grant=check_grant)
 
     return mcp
 
