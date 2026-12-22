@@ -178,6 +178,10 @@ def build_mcp(check_grant=None) -> FastMCP:
 
     generated.register(mcp, generated_factory, check_grant=check_grant)
 
+    from datadog_mcp.tools_v2 import generated as generated_v2
+
+    generated_v2.register(mcp, generated_factory, check_grant=check_grant)  # API v2 tools (T-725), same grant gate
+
     return mcp
 
 

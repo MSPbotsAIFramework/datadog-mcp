@@ -103,6 +103,7 @@ def _ptype(p):
 def _build_fn(op, client_factory, check_grant, guard=None):
     gated = True  # every generated tool is off by default (lead supplement 2026-12-22 11:45), reads included
     confirm_needed = op["cls"] in ("write", "high_risk")
+    is_write = confirm_needed or op["method"] != "GET"  # writes (incl. GET-typed writes) are never marked retryable
     sig = []
     for p in op["params"]:
         desc = p["desc"] or p["wire"]
@@ -148,6 +149,8 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             v = kw.get(p["py"])
             if v is None or p.get("local"):  # local params steer the client/guard and are never sent on the wire
                 continue
+            if isinstance(v, float) and v.is_integer():  # "number" params arrive as 5.0; send 5, not 5.0
+                v = int(v)
             if p["loc"] == "path":
                 s = str(v)
                 if s in ("", ".", "..") or ("/" in s and not p.get("slash")) or (p.get("slash") and ".." in s.split("/")):
@@ -158,8 +161,10 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             else:
                 if isinstance(v, bool):
                     v = "true" if v else "false"
-                elif isinstance(v, list) and p.get("csv"):
-                    v = ",".join(str(x) for x in v)
+                elif isinstance(v, list):
+                    v = ["true" if x is True else "false" if x is False else x for x in v]  # array of boolean -> true/false, not True/False
+                    if p.get("csv"):
+                        v = ",".join(str(x) for x in v)
                 if isinstance(v, dict):
                     _deep(p["wire"], v, query)
                     continue
@@ -170,6 +175,10 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             kwargs["headers"] = hdrs
         if EXTRA_PARAM and kw.get(EXTRA_PARAM["name"]) is not None and EXTRA_PARAM["name"] not in {p["py"] for p in op["params"]}:
             kwargs[EXTRA_PARAM["kwarg"]] = kw[EXTRA_PARAM["name"]]
+        if op.get("scopes"):
+            kwargs["scopes"] = op["scopes"]
+        if confirm_needed and op["method"] == "GET":  # GET-typed operation that changes state: client must not retry it
+            kwargs["side_effect"] = True
         if guard is not None and op.get("g"):
             kwargs["op"] = op
             kwargs["args"] = dict(kw)
@@ -187,7 +196,7 @@ def _build_fn(op, client_factory, check_grant, guard=None):
         try:
             data = await client.request(op["method"], path, **kwargs)
         except httpx.HTTPError:
-            return error_envelope("upstream_error", "Network error calling the vendor API.", True)
+            return error_envelope("upstream_error", "Network error calling the vendor API.", not is_write)
         except Exception as exc:  # vendor client errors carry status_code
             st = getattr(exc, "status_code", None)
             if st is None:
@@ -197,17 +206,27 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             if getattr(exc, "_code", None) and callable(getattr(exc, "to_envelope", None)):
                 return exc.to_envelope()  # vendor error with an explicit, actionable code (e.g. delegation not configured)
             msg = str(exc)
-            if op["method"] != "GET":
+            if is_write:
                 msg = "Could not confirm the change. Verify before retrying."
-            return error_envelope(code, msg, op["method"] == "GET" and (st == 429 or st >= 500), st)
+            return error_envelope(code, msg, (not is_write) and (st == 429 or st >= 500), st)
         if data is None:
             return json.dumps({"ok": True})
         return render(data)
 
     fn.__signature__ = inspect.Signature(sig, return_annotation=str)
+    fn.__annotations__ = {q.name: q.annotation for q in sig} | {"return": str}  # fastmcp>=2 reads annotations, not __signature__
     fn.__name__ = op["name"]
     fn.__doc__ = op["summary"] or op["name"]
     return fn
+
+
+def _add_tool(mcp, fn, **kw):
+    """mcp<2 FastMCP.add_tool(fn, **kw); standalone fastmcp>=2 needs a Tool object."""
+    if "name" in inspect.signature(mcp.add_tool).parameters:  # mcp.server.fastmcp; fastmcp 2.x also has _tool_manager but takes a Tool
+        mcp.add_tool(fn, **kw)
+    else:
+        from fastmcp.tools import Tool
+        mcp.add_tool(Tool.from_function(fn, **kw))
 
 
 def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None):
@@ -223,7 +242,8 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None):
         note = {"read": " [needs explicit grant]", "restricted_read": " [restricted read: needs explicit grant]",
                 "write": " [write: needs explicit grant + confirm=true]",
                 "high_risk": " [high risk: needs explicit grant + confirm=true]"}[op["cls"]]
-        mcp.add_tool(
+        _add_tool(
+            mcp,
             _build_fn(op, client_factory, check_grant, guard),
             name=op["name"],
             description=(op["summary"] or op["name"]) + f" ({op['method']} {op['path']})" + note,
