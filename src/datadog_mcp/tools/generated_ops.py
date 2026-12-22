@@ -365,7 +365,7 @@ OPS = [{'name': 'datadog_submit_service_check',
  {'name': 'datadog_list_events_2e1e26',
   'method': 'GET',
   'path': '/api/v1/events',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get a list of events. The event stream can be queried and filtered by time, priority, sources and tags. **Notes**: - If the '
              'event you’re querying contains markdown formatting of any kind, you may see characters such as `%`,`\\`,`n` in your output. '
              '- This endpoint returns a maximum of `1000` most recent results. To return additional results, identify the last timestamp '
