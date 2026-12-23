@@ -8,13 +8,14 @@ module-level singleton (SOP section 3.1 / 3.3).
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from typing import Any
 
 import httpx
 
 from datadog_mcp.errors import INVALID_ARGUMENT, UPSTREAM_ERROR, ToolError, UpstreamError, from_status_code
-from datadog_mcp.logging_utils import log_upstream_call
+from datadog_mcp.logging_utils import log_upstream_call, secret_path_values
 
 # Site -> API base URL (https://docs.datadoghq.com/getting_started/site/).
 SITE_BASE_URLS: dict[str, str] = {
@@ -71,8 +72,7 @@ class DatadogClient:
         self._headers = {
             "DD-API-KEY": api_key,
             "DD-APPLICATION-KEY": application_key,
-            "Content-Type": "application/json",
-        }
+        }  # Content-Type is set per request by httpx (json= -> application/json)
         self._client = httpx.AsyncClient(
             base_url=self._base_url,
             headers=self._headers,
@@ -96,6 +96,12 @@ class DatadogClient:
         params: dict[str, Any] | None = None,
         json_body: Any = None,
         headers: dict[str, str] | None = None,
+        form_body: dict[str, Any] | None = None,
+        multipart_body: dict[str, Any] | None = None,
+        content: str | bytes | None = None,
+        content_type: str | None = None,
+        side_effect: bool = False,
+        read_only: bool = False,
         **_unused: Any,
     ) -> Any:
         """Issue one request with bounded retry on 429/5xx, honoring Retry-After.
@@ -105,6 +111,19 @@ class DatadogClient:
         (_MAX_TOTAL_SECONDS), so the whole call can never reach the SOP's
         120s ceiling regardless of how many attempts or how slow upstream is.
         """
+        body_kwargs: dict[str, Any] = {}
+        if multipart_body is not None:
+            body_kwargs["files"] = _multipart_parts(multipart_body)
+        elif form_body is not None:
+            body_kwargs["data"] = {k: _field(v) for k, v in form_body.items()}
+        elif content is not None:
+            body_kwargs["content"] = content.encode() if isinstance(content, str) else content
+            if content_type:
+                headers = {**(headers or {}), "Content-Type": content_type}
+        else:
+            body_kwargs["json"] = json_body
+        change = side_effect or (method != "GET" and not read_only)
+        secrets = secret_path_values(path)
         start = time.monotonic()
         last_exc: Exception | None = None
         status_code: int | None = None
@@ -114,27 +133,38 @@ class DatadogClient:
                 remaining = _MAX_TOTAL_SECONDS - (time.monotonic() - start)
                 if remaining <= 0:
                     error_code = UPSTREAM_ERROR
-                    raise UpstreamError(599, "Datadog API call aborted: retry time budget exhausted")
+                    raise UpstreamError(599, "Datadog API call aborted: retry time budget exhausted", write=change)
                 try:
                     response = await asyncio.wait_for(
                         self._client.request(
-                            method, path, params=params, json=json_body, **({} if not headers else {"headers": headers})
+                            method, path, params=params, **body_kwargs, **({} if not headers else {"headers": headers})
                         ),
                         timeout=remaining,
                     )
                 except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                     last_exc = exc
                     remaining = _MAX_TOTAL_SECONDS - (time.monotonic() - start)
-                    if method != "GET" or attempt >= _MAX_RETRIES or remaining <= 0:
+                    if change or method != "GET" or attempt >= _MAX_RETRIES or remaining <= 0:
                         error_code = UPSTREAM_ERROR
-                        raise UpstreamError(599, f"Timeout calling Datadog API: {exc}") from exc
+                        raise UpstreamError(599, "Timeout calling Datadog API", write=change) from exc
                     await asyncio.sleep(min(_BACKOFF_BASE_SECONDS * (2**attempt), remaining))
                     continue
                 except httpx.HTTPError as exc:
                     error_code = UPSTREAM_ERROR
-                    raise UpstreamError(599, f"Network error calling Datadog API: {exc}") from exc
+                    raise UpstreamError(599, "Network error calling Datadog API", write=change) from exc
 
                 status_code = response.status_code
+                if change and status_code < 400:
+                    if status_code == 204:
+                        return None
+                    if status_code >= 300 or not response.content:
+                        error_code = UPSTREAM_ERROR
+                        raise UpstreamError(status_code, "Unexpected answer to a change", write=True)
+                    try:
+                        return response.json()
+                    except ValueError as exc:
+                        error_code = UPSTREAM_ERROR
+                        raise UpstreamError(status_code, "Answer is not JSON", write=True) from exc
                 if status_code < 400:
                     if not response.content:
                         return {}
@@ -143,7 +173,7 @@ class DatadogClient:
                     except ValueError:
                         return {"raw_response": response.text[:2000]}
 
-                if (
+                if (not change and
                     status_code in _RETRY_STATUS_CODES
                     and (method == "GET" or status_code == 429)
                     and attempt < _MAX_RETRIES
@@ -151,18 +181,18 @@ class DatadogClient:
                     remaining = _MAX_TOTAL_SECONDS - (time.monotonic() - start)
                     if remaining <= 0:
                         error_code = from_status_code(status_code, "").code
-                        raise UpstreamError(status_code, _safe_error_message(response))
+                        raise UpstreamError(status_code, _safe_error_message(response, secrets), write=change)
                     await asyncio.sleep(min(_retry_delay(response, attempt), remaining))
                     continue
 
                 error_code = from_status_code(status_code, "").code
-                raise UpstreamError(status_code, _safe_error_message(response))
+                raise UpstreamError(status_code, _safe_error_message(response, secrets), write=change)
 
             # Unreachable, but keeps type-checkers happy.
             error_code = UPSTREAM_ERROR
             if last_exc is not None:
-                raise UpstreamError(599, str(last_exc))
-            raise UpstreamError(599, "Datadog API call failed with no response")
+                raise UpstreamError(599, str(last_exc), write=change)
+            raise UpstreamError(599, "Datadog API call failed with no response", write=change)
         finally:
             log_upstream_call(
                 tool=self._tool_name,
@@ -172,6 +202,22 @@ class DatadogClient:
                 latency_ms=(time.monotonic() - start) * 1000,
                 error_code=error_code,
             )
+
+
+def _field(v: Any) -> Any:
+    return json.dumps(v) if isinstance(v, (dict, list)) else v
+
+
+def _multipart_parts(body: dict[str, Any]) -> dict[str, Any]:
+    """File-like fields (key mentions file/image, or bytes) become file parts; the rest plain fields."""
+    parts: dict[str, Any] = {}
+    for k, v in body.items():
+        if isinstance(v, bytes) or (isinstance(v, str) and ("file" in k or "image" in k)):
+            parts[k] = (k, v, "application/octet-stream")
+        else:
+            val = _field(v)
+            parts[k] = (None, val if isinstance(val, (str, bytes)) else json.dumps(val))
+    return parts
 
 
 def _retry_delay(response: httpx.Response, attempt: int) -> float:
@@ -184,16 +230,20 @@ def _retry_delay(response: httpx.Response, attempt: int) -> float:
     return _BACKOFF_BASE_SECONDS * (2**attempt)
 
 
-def _safe_error_message(response: httpx.Response) -> str:
-    """Build an error message without leaking the raw response body (SOP section 6)."""
+def _safe_error_message(response: httpx.Response, secrets: list[str] | None = None) -> str:
+    """Datadog's own reason (all `errors` entries, up to 300 chars), never the raw body (SOP section 6)."""
+    msg = f"Datadog API returned HTTP {response.status_code}"
     try:
-        body = response.json()
-        errors = body.get("errors")
+        errors = response.json().get("errors")
         if isinstance(errors, list) and errors:
-            return str(errors[0])[:300]
+            msg = "; ".join(str(e) for e in errors)[:300]
+        elif isinstance(errors, str) and errors:
+            msg = errors[:300]
     except Exception:  # noqa: BLE001 - response body may not be JSON
         pass
-    return f"Datadog API returned HTTP {response.status_code}"
+    for secret in secrets or ():
+        msg = msg.replace(secret, "***")
+    return msg
 
 
 def invalid_site_error(exc: InvalidSiteError) -> ToolError:

@@ -1,4 +1,4 @@
-"""Generated from the Datadog API v2 OpenAPI by t725 gen_tools.py. Do not edit by hand."""
+
 OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/catalog/entity',
@@ -308,8 +308,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'path': '/api/v2/ci/pipeline',
   'cls': 'write',
   'summary': 'Send pipeline event. Send your pipeline event to your Datadog platform over HTTP. For details about how pipeline executions '
-             'are modeled and what execution types we support, see [Pipeline Data Model And Execution '
-             'Types](https://docs.datadoghq.com/continuous_integration/guides/pipeline_data_model/). Multiple events can b…',
+             'are modeled and what execution types we support, see Pipeline Data Model And Execution Types. Multiple events can b…',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
   'oid': 'CreateCIAppPipelineEvent'},
@@ -329,9 +328,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/ci/pipelines/events',
   'cls': 'restricted_read',
-  'summary': 'Get a list of pipelines events. List endpoint returns CI Visibility pipeline events that match a [search '
-             'query](https://docs.datadoghq.com/continuous_integration/explorer/search_syntax/). [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to se…',
+  'summary': 'Get a list of pipelines events. List endpoint returns CI Visibility pipeline events that match a search query. Results are '
+             'paginated similarly to logs. Use this endpoint to se…',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
               'loc': 'query',
@@ -392,9 +390,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'POST',
   'path': '/api/v2/ci/pipelines/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search pipelines events. List endpoint returns CI Visibility pipeline events that match a [search '
-             'query](https://docs.datadoghq.com/continuous_integration/explorer/search_syntax/). [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to bu…',
+  'summary': 'Search pipelines events. List endpoint returns CI Visibility pipeline events that match a search query. Results are '
+             'paginated similarly to logs. Use this endpoint to bu…',
   'params': [],
   'body': {'kind': 'json',
            'req': False,
@@ -462,9 +459,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/ci/tests/events',
   'cls': 'restricted_read',
-  'summary': 'Get a list of tests events. List endpoint returns CI Visibility test events that match a [search '
-             'query](https://docs.datadoghq.com/continuous_integration/explorer/search_syntax/). [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to see yo…',
+  'summary': 'Get a list of tests events. List endpoint returns CI Visibility test events that match a search query. Results are paginated '
+             'similarly to logs. Use this endpoint to see yo…',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
               'loc': 'query',
@@ -525,9 +521,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'POST',
   'path': '/api/v2/ci/tests/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search tests events. List endpoint returns CI Visibility test events that match a [search '
-             'query](https://docs.datadoghq.com/continuous_integration/explorer/search_syntax/). [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to build…',
+  'summary': 'Search tests events. List endpoint returns CI Visibility test events that match a search query. Results are paginated '
+             'similarly to logs. Use this endpoint to build…',
   'params': [],
   'body': {'kind': 'json',
            'req': False,
@@ -1381,9 +1376,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/fleet/agents/{agent_key}',
   'cls': 'restricted_read',
-  'summary': 'Get detailed information about an agent. Retrieve detailed information about a specific Datadog Agent. By default, only '
-             '`agent_infos` is returned. Use the `include` query parameter to request additional data: `integrations` and/or '
-             '`configuration_files`.',
+  'summary': 'Get detailed information about an agent. By default only `agent_infos` is returned. Use the `include` query parameter to '
+             'request `integrations`. Configuration files are never returned by this tool.',
   'params': [{'py': 'agent_key',
               'wire': 'agent_key',
               'loc': 'path',
@@ -1397,12 +1391,12 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
               'wire': 'include',
               'loc': 'query',
               'req': False,
-              'type': 'string',
-              'item': None,
-              'enum': None,
-              'csv': False,
-              'desc': 'Comma-separated list of additional fields to include in the response. Valid values are `integrations` and '
-                      '`configuration_files`. Omitting this parameter returns only `agent_infos`. Unrecognized value…'}],
+              'type': 'array',
+              'item': 'string',
+              'enum': ['integrations'],
+              'csv': True,
+              'desc': 'Comma-separated list of additional fields to include. Only `integrations` is supported; other values (including '
+                      '`configuration_files`) are not accepted.'}],
   'body': None,
   'oid': 'GetFleetAgentDetailV2'},
  {'name': 'datadog_v2_list_fleet_deployments_v2_503f93',
@@ -1554,7 +1548,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_create_hamr_org_connection',
   'method': 'POST',
   'path': '/api/v2/hamr',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Create or update HAMR organization connection. Create or update the High Availability Multi-Region (HAMR) organization '
              'connection. This endpoint allows you to configure the HAMR connection between the authenticated organization and a target '
              'organization, including setting the connection status (ONBOARDING, PASSIVE, FAILOVER, ACTIVE, RECOVERY)',
@@ -1565,9 +1559,9 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/posture_management/findings',
   'cls': 'restricted_read',
-  'summary': 'List findings. Get a list of findings. These include both misconfigurations and identity risks. **Note**: To filter and '
-             'return only identity risks, add the following query parameter: `?filter[tags]=dd_rule_type:ciem` ### Filtering Filters can '
-             'be applied by appending query parameters to the URL. - Using a single f…',
+  'summary': 'List findings. Get a list of findings. These include both misconfigurations and identity risks. Note: To filter and return '
+             'only identity risks, add the following query parameter: `?filter[tags]=dd_rule_type:ciem` Filtering Filters can be applied '
+             'by appending query parameters to the URL. - Using a single f…',
   'params': [{'py': 'page_limit',
               'wire': 'page[limit]',
               'loc': 'query',
@@ -3066,7 +3060,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_create_scaresolve_vulnerable_symbols',
   'method': 'POST',
   'path': '/api/v2/static-analysis-sca/vulnerabilities/resolve-vulnerable-symbols',
-  'cls': 'high_risk',
+  'cls': 'restricted_read',
   'summary': 'POST request to resolve vulnerable symbols',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
@@ -3101,7 +3095,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_search_flaky_tests_3fdb81',
   'method': 'POST',
   'path': '/api/v2/test/flaky-test-management/tests',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Search flaky tests. List endpoint returning flaky tests from Flaky Test Management. Results are paginated. The response '
              'includes comprehensive test information including: - Test identification and metadata (module, suite, name) - Flaky state '
              'and categorization - First and last flake occurrences (timestamp, branch, com…',
@@ -3112,9 +3106,9 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
   'method': 'GET',
   'path': '/api/v2/widgets/{experience_type}',
   'cls': 'read',
-  'summary': 'Search widgets. Search and list widgets for a given experience type, with filtering, sorting, and pagination. **Response '
-             'meta** carries totals scoped to the current filter: - `filtered_total` — widgets matching the filter. - '
-             '`created_by_you_total` — among the matches, how many the current user created. - `favorite…',
+  'summary': 'Search widgets. Search and list widgets for a given experience type, with filtering, sorting, and pagination. Response meta '
+             'carries totals scoped to the current filter: - `filtered_total` — widgets matching the filter. - `created_by_you_total` — '
+             'among the matches, how many the current user created. - `favorite…',
   'params': [{'py': 'experience_type',
               'wire': 'experience_type',
               'loc': 'path',
@@ -3191,8 +3185,8 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Sort field for the results. **`title`, `created_at`, `modified_at`** — both ascending and descending are supported. '
-                      'Use the bare field name for ascending (e.g. `sort=title`) or prefix with `-` for de…'},
+              'desc': 'Sort field for the results. `title`, `created_at`, `modified_at` — both ascending and descending are supported. Use '
+                      'the bare field name for ascending (e.g. `sort=title`) or prefix with `-` for de…'},
              {'py': 'page_number',
               'wire': 'page[number]',
               'loc': 'query',
@@ -3317,7 +3311,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_create_awscloud_auth_intake_mapping',
   'method': 'POST',
   'path': '/api/v2/wif/aws/intake_mapping',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Create an AWS cloud authentication intake mapping. Create an AWS cloud authentication intake mapping to authorize an AWS ARN '
              'pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with '
              'existing intake or persona mappings are rejected.',
@@ -3359,7 +3353,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_update_awscloud_auth_intake_mapping',
   'method': 'PATCH',
   'path': '/api/v2/wif/aws/intake_mapping/{intake_mapping_id}',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Update an AWS cloud authentication intake mapping. Update an existing AWS cloud authentication intake mapping. Supports '
              'updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Supported '
              'capabilities are `par_enrollment` (Private Action Runner enrollment; adding or removing it, or changing `ar…',
@@ -3386,7 +3380,7 @@ OPS = [{'name': 'datadog_v2_list_catalog_entity_5a0f98',
  {'name': 'datadog_v2_create_awscloud_auth_persona_mapping',
   'method': 'POST',
   'path': '/api/v2/wif/aws/persona_mapping',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Create an AWS cloud authentication persona mapping. Create an AWS cloud authentication persona mapping. This endpoint '
              'associates an AWS IAM principal with a Datadog user.',
   'params': [],

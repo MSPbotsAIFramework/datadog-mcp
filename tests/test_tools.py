@@ -313,6 +313,8 @@ async def test_upstream_call_emits_one_structured_log_line_without_credentials()
 
     handler = _Collect()
     datadog_logger.addHandler(handler)
+    datadog_logger.setLevel(logging.INFO)  # earlier tests may leave the shared logger quieter
+    datadog_logger.disabled = False
     token = set_request_id("rid-test-1")
     try:
         client = DatadogClient(
@@ -350,6 +352,8 @@ async def test_upstream_call_log_line_records_mapped_error_code_on_failure() -> 
 
     handler = _Collect()
     datadog_logger.addHandler(handler)
+    datadog_logger.setLevel(logging.INFO)  # earlier tests may leave the shared logger quieter
+    datadog_logger.disabled = False
     try:
 
         async def fake_request(method, url, params=None, json=None):

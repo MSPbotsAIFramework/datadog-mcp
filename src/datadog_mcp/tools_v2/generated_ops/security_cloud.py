@@ -202,7 +202,7 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
  {'name': 'datadog_v2_create_aws_on_demand_task_cf436d',
   'method': 'POST',
   'path': '/api/v2/agentless_scanning/ondemand/aws',
-  'cls': 'high_risk',
+  'cls': 'write',
   'summary': 'Create AWS on demand task. Trigger the scan of an AWS resource with a high priority. Agentless scanning must be activated '
              'for the AWS account containing the resource to scan.',
   'params': [],
@@ -730,7 +730,7 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'cls': 'high_risk',
   'summary': 'Create a Workload Protection agent rule. Create a new Workload Protection agent rule with the given parameters. The '
              '`expression` attribute is written in the Security Agent Expression Language (SECL), for example `exec.file.name == "sh"`. '
-             'See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) fo…',
+             'See Agent expressions fo…',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data* (* = required)', 'ct': 'application/json'},
   'oid': 'CreateCSMThreatsAgentRule'},
@@ -791,7 +791,7 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'cls': 'high_risk',
   'summary': 'Update a Workload Protection agent rule. Update a specific Workload Protection Agent rule. Returns the agent rule object '
              'when the request is successful. The `expression` attribute is written in the Security Agent Expression Language (SECL). See '
-             '[Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)…',
+             'Agent expressions…',
   'params': [{'py': 'agent_rule_id',
               'wire': 'agent_rule_id',
               'loc': 'path',
@@ -882,8 +882,8 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'method': 'GET',
   'path': '/api/v2/security/findings',
   'cls': 'restricted_read',
-  'summary': 'List security findings. Get a list of security findings that match a search query. [See the schema for security '
-             'findings](https://docs.datadoghq.com/security/guide/findings-schema/). This endpoint takes the query, sort, and pagination '
+  'summary': 'List security findings. Get a list of security findings that match a search query. See the schema for security '
+             'findings. This endpoint takes the query, sort, and pagination '
              'as URL query parameters. `SearchSecurityFindings` (`POST /api/v2/security/findings/searc…',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
@@ -987,7 +987,7 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'cls': 'write',
   'summary': 'Create Jira issues for security findings. Create Jira issues for security findings. This operation creates a case in Datadog '
              'and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see '
-             '[Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_inte…',
+             'Bidirectional ticket syncing with Jira',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data* (* = required)', 'ct': 'application/json'},
   'oid': 'CreateJiraIssues'},
@@ -1025,8 +1025,8 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'method': 'POST',
   'path': '/api/v2/security/findings/search',
   'cls': 'restricted_read',
-  'summary': 'Search security findings. Get a list of security findings that match a search query. [See the schema for security '
-             'findings](https://docs.datadoghq.com/security/guide/findings-schema/). This endpoint takes the query, sort, and pagination '
+  'summary': 'Search security findings. Get a list of security findings that match a search query. See the schema for security '
+             'findings. This endpoint takes the query, sort, and pagination '
              'in a JSON request body. `ListSecurityFindings` (`GET /api/v2/security/findings`) accepts…',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
@@ -1599,8 +1599,8 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'method': 'POST',
   'path': '/api/v2/security_monitoring/configuration/security_filters',
   'cls': 'write',
-  'summary': 'Create a security filter. Create a security filter. See the [security filter '
-             'guide](https://docs.datadoghq.com/security_platform/guide/how-to-setup-security-filters-using-security-monitoring-api/) for '
+  'summary': 'Create a security filter. Create a security filter. See the security filter '
+             'guide for '
              'more examples.',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data* (* = required)', 'ct': 'application/json'},
@@ -1635,8 +1635,8 @@ OPS = [{'name': 'datadog_v2_list_aws_scan_options_d24083',
   'method': 'GET',
   'path': '/api/v2/security_monitoring/configuration/security_filters/{security_filter_id}',
   'cls': 'restricted_read',
-  'summary': 'Get a security filter. Get the details of a specific security filter. See the [security filter '
-             'guide](https://docs.datadoghq.com/security_platform/guide/how-to-setup-security-filters-using-security-monitoring-api/) for '
+  'summary': 'Get a security filter. Get the details of a specific security filter. See the security filter '
+             'guide for '
              'more examples.',
   'params': [{'py': 'security_filter_id',
               'wire': 'security_filter_id',

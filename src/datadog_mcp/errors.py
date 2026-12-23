@@ -29,10 +29,15 @@ class UpstreamError(Exception):
     fixed error-code vocabulary without re-parsing the exception message.
     """
 
-    def __init__(self, status_code: int, message: str) -> None:
+    def __init__(self, status_code: int, message: str, *, write: bool = False) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.message = message
+        self.write = write  # raised for a change: worded by write_error(), never retryable except 429
+
+    def to_envelope(self) -> str:
+        """Used by the generated-tool template for changes (exc.write is true)."""
+        return from_upstream_error(self)
 
 
 @dataclass(frozen=True)
@@ -81,4 +86,26 @@ def invalid_argument(message: str) -> str:
 
 
 def from_upstream_error(exc: UpstreamError) -> str:
+    if exc.write:
+        return write_error(exc.status_code, exc.message).to_json()
     return from_status_code(exc.status_code, exc.message).to_json()
+
+
+UNKNOWN_RESULT = (
+    "Result unknown: the change may already have been carried out. "
+    "Check in Datadog first; do not run it again before that."
+)
+NOT_CARRIED_OUT = (
+    "Not carried out: Datadog is rate limiting (HTTP 429). Nothing was changed. "
+    "Wait a moment, then it can be sent again."
+)
+
+
+def write_error(status_code: int, message: str) -> ToolError:
+    """Error for a change that is sent once: 429 = not carried out (retry ok),
+    other 4xx = Datadog's own reason, anything else (timeout, 3xx, 5xx, bad body) = outcome unknown."""
+    if status_code == 429:
+        return ToolError(RATE_LIMITED, NOT_CARRIED_OUT, retryable=True)
+    if 400 <= status_code < 500 and status_code != 408:
+        return ToolError(from_status_code(status_code, message).code, message, retryable=False)
+    return ToolError(UPSTREAM_ERROR, UNKNOWN_RESULT, retryable=False)

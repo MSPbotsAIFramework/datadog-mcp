@@ -108,6 +108,7 @@ def register(mcp: FastMCP, client_factory) -> None:
                 if exc.status_code == 404:
                     return ToolError(NOT_FOUND, f"Monitor {monitor_id} does not exist.", retryable=False).to_json()
                 return from_upstream_error(exc)
+        body = body or {}
         return _dumps(
             {
                 "id": body.get("id", monitor_id),
@@ -137,6 +138,7 @@ def register(mcp: FastMCP, client_factory) -> None:
                 if exc.status_code == 404:
                     return ToolError(NOT_FOUND, f"Monitor {monitor_id} does not exist.", retryable=False).to_json()
                 return from_upstream_error(exc)
+        body = body or {}
         return _dumps(
             {
                 "id": body.get("id", monitor_id),

@@ -293,8 +293,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'GET',
   'path': '/api/v2/audit/events',
   'cls': 'restricted_read',
-  'summary': 'Get a list of Audit Logs events. List endpoint returns events that match a Audit Logs search query. [Results are '
-             'paginated][1]. Use this endpoint to see your latest Audit Logs events. [1]: '
+  'summary': 'Get a list of Audit Logs events. List endpoint returns events that match a Audit Logs search query. [Results are paginated]. '
+             'Use this endpoint to see your latest Audit Logs events. : '
              'https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
@@ -356,8 +356,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/audit/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search Audit Logs events. List endpoint returns Audit Logs events that match an Audit search query. [Results are '
-             'paginated][1]. Use this endpoint to build complex Audit Logs events filtering and search. [1]: '
+  'summary': 'Search Audit Logs events. List endpoint returns Audit Logs events that match an Audit search query. [Results are paginated]. '
+             'Use this endpoint to build complex Audit Logs events filtering and search. : '
              'https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination',
   'params': [],
   'body': {'kind': 'json',
@@ -371,7 +371,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'cls': 'restricted_read',
   'summary': 'Get all Container Images. Get all container images for your organization. This endpoint queries current inventory and does '
              'not support time-range parameters. Use `group_by` to return image groups with counts. Grouped results are limited by '
-             '`page[size]`, may be incomplete, and do not support pagination. **Note**: To enrich t…',
+             '`page[size]`, may be incomplete, and do not support pagination. Note: To enrich t…',
   'params': [{'py': 'filter_tags',
               'wire': 'filter[tags]',
               'loc': 'query',
@@ -558,8 +558,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'DELETE',
   'path': '/api/v2/downtime/{downtime_id}',
   'cls': 'high_risk',
-  'summary': 'Cancel a downtime. Cancel a downtime. **Note**: Downtimes canceled through the API are no longer active, but are retained '
-             'for approximately two days before being permanently removed. The downtime may still appear in search results until it is '
+  'summary': 'Cancel a downtime. Cancel a downtime. Note: Downtimes canceled through the API are no longer active, but are retained for '
+             'approximately two days before being permanently removed. The downtime may still appear in search results until it is '
              'permanently removed.',
   'params': [{'py': 'downtime_id',
               'wire': 'downtime_id',
@@ -604,8 +604,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'If `true`, include the `run_as` attribute in the response, which lists the user the downtime runs as. **Note**: '
-                      'This feature is currently in Preview and may not be available for all organizations.'}],
+              'desc': 'If `true`, include the `run_as` attribute in the response, which lists the user the downtime runs as. Note: This '
+                      'feature is currently in Preview and may not be available for all organizations.'}],
   'body': None,
   'oid': 'GetDowntime'},
  {'name': 'datadog_v2_update_downtime_06b68a',
@@ -628,9 +628,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'GET',
   'path': '/api/v2/events',
   'cls': 'restricted_read',
-  'summary': 'Get a list of events. List endpoint returns events that match an events search query. [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to see your latest '
-             'events.',
+  'summary': 'Get a list of events. List endpoint returns events that match an events search query. Results are paginated similarly to '
+             'logs. Use this endpoint to see your latest events.',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
               'loc': 'query',
@@ -691,9 +690,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search events. List endpoint returns events that match an events search query. [Results are paginated similarly to '
-             'logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination). Use this endpoint to build complex '
-             'events filtering and search. To find a monitor’s events, set `filter.query` to `…',
+  'summary': 'Search events. List endpoint returns events that match an events search query. Results are paginated similarly to logs. Use '
+             'this endpoint to build complex events filtering and search. To find a monitor’s events, set `filter.query` to `…',
   'params': [],
   'body': {'kind': 'json',
            'req': False,
@@ -740,7 +738,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'path': '/api/v2/logs/config/archive-order',
   'cls': 'write',
   'summary': 'Update archive order. Update the order of your archives. Since logs are processed sequentially, reordering an archive may '
-             'change the structure and content of the data processed by other archives. **Note**: Using the `PUT` method updates your '
+             'change the structure and content of the data processed by other archives. Note: Using the `PUT` method updates your '
              "archive's order by replacing the current order with the new one.",
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
@@ -797,8 +795,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'PUT',
   'path': '/api/v2/logs/config/archives/{archive_id}',
   'cls': 'high_risk',
-  'summary': 'Update an archive. Update a given archive configuration. **Note**: Using this method updates your archive configuration by '
-             '**replacing** your current configuration with the new one sent to your Datadog organization.',
+  'summary': 'Update an archive. Update a given archive configuration. Note: Using this method updates your archive configuration by '
+             'replacing your current configuration with the new one sent to your Datadog organization.',
   'params': [{'py': 'archive_id',
               'wire': 'archive_id',
               'loc': 'path',
@@ -814,7 +812,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'DELETE',
   'path': '/api/v2/logs/config/archives/{archive_id}/readers',
   'cls': 'high_risk',
-  'summary': 'Revoke role from an archive. Removes a role from an archive. ([Roles API](https://docs.datadoghq.com/api/v2/roles/))',
+  'summary': 'Revoke role from an archive. Removes a role from an archive. (Roles API)',
   'params': [{'py': 'archive_id',
               'wire': 'archive_id',
               'loc': 'path',
@@ -846,7 +844,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/logs/config/archives/{archive_id}/readers',
   'cls': 'high_risk',
-  'summary': 'Grant role to an archive. Adds a read role to an archive. ([Roles API](https://docs.datadoghq.com/api/v2/roles/))',
+  'summary': 'Grant role to an archive. Adds a read role to an archive. (Roles API)',
   'params': [{'py': 'archive_id',
               'wire': 'archive_id',
               'loc': 'path',
@@ -869,7 +867,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
  {'name': 'datadog_v2_create_logs_custom_destination_8c4a04',
   'method': 'POST',
   'path': '/api/v2/logs/config/custom-destinations',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Create a custom destination. Create a custom destination in your organization.',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
@@ -909,7 +907,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
  {'name': 'datadog_v2_update_logs_custom_destination_c654db',
   'method': 'PATCH',
   'path': '/api/v2/logs/config/custom-destinations/{custom_destination_id}',
-  'cls': 'write',
+  'cls': 'high_risk',
   'summary': 'Update a custom destination. Update the given fields of a specific custom destination in your organization.',
   'params': [{'py': 'custom_destination_id',
               'wire': 'custom_destination_id',
@@ -1172,7 +1170,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/logs/config/restriction_queries/{restriction_query_id}/roles',
   'cls': 'high_risk',
-  'summary': 'Grant role to a restriction query. Adds a role to a restriction query. **Note**: This operation automatically grants the '
+  'summary': 'Grant role to a restriction query. Adds a role to a restriction query. Note: This operation automatically grants the '
              "`logs_read_data` permission to the role if it doesn't already have it.",
   'params': [{'py': 'restriction_query_id',
               'wire': 'restriction_query_id',
@@ -1189,8 +1187,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'GET',
   'path': '/api/v2/logs/events',
   'cls': 'restricted_read',
-  'summary': 'Search logs (GET). List endpoint returns logs that match a log search query. [Results are paginated][1]. Use this endpoint '
-             'to search and filter your logs. **If you are considering archiving logs for your organization, consider use of the Datadog '
+  'summary': 'Search logs (GET). List endpoint returns logs that match a log search query. [Results are paginated]. Use this endpoint to '
+             'search and filter your logs. If you are considering archiving logs for your organization, consider use of the Datadog '
              'archive capabilities instead of the log list API. See [Datadog Logs Arch…',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
@@ -1270,8 +1268,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/logs/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search logs (POST). List endpoint returns logs that match a log search query. [Results are paginated][1]. Use this endpoint '
-             'to search and filter your logs. **If you are considering archiving logs for your organization, consider use of the Datadog '
+  'summary': 'Search logs (POST). List endpoint returns logs that match a log search query. [Results are paginated]. Use this endpoint to '
+             'search and filter your logs. If you are considering archiving logs for your organization, consider use of the Datadog '
              'archive capabilities instead of the log list API. See [Datadog Logs Arch…',
   'params': [],
   'body': {'kind': 'json',
@@ -1357,6 +1355,15 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
               'csv': False,
               'desc': 'Only return metrics that are eligible (`true`) or ineligible (`false`) for configuration with Metrics Without '
                       'Limits.'},
+             {'py': 'filter_is_custom',
+              'wire': 'filter[is_custom]',
+              'loc': 'query',
+              'req': False,
+              'type': 'boolean',
+              'item': None,
+              'enum': None,
+              'csv': False,
+              'desc': 'Only return custom metrics (`true`) or standard metrics (`false`).'},
              {'py': 'filter_tags_configured',
               'wire': 'filter[tags_configured]',
               'loc': 'query',
@@ -1832,8 +1839,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'path': '/api/v2/metrics/{metric_name}/estimate',
   'cls': 'read',
   'summary': 'Tag Configuration Cardinality Estimator. Returns the estimated cardinality for a metric with a given tag, percentile and '
-             'number of aggregations configuration using Metrics without Limits&trade;. To compare current volumes across many metrics, '
-             'use `GET /api/v2/metrics` with `include=metric_volumes` instead of calling this endpoint for each…',
+             'number of aggregations configuration using Metrics without Limits. To compare current volumes across many metrics, use `GET '
+             '/api/v2/metrics` with `include=metric_volumes` instead of calling this endpoint for each…',
   'params': [{'py': 'metric_name',
               'wire': 'metric_name',
               'loc': 'path',
@@ -2359,7 +2366,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'path': '/api/v2/ndm/tags/devices/{device_id}',
   'cls': 'write',
   'summary': 'Update the tags for a device. Update the tags for a device. A device supports up to 20 user tags by default. To request a '
-             'higher limit for your organization, [contact Support](https://docs.datadoghq.com/help/).',
+             'higher limit for your organization, contact Support.',
   'params': [{'py': 'device_id',
               'wire': 'device_id',
               'loc': 'path',
@@ -2693,7 +2700,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
  {'name': 'datadog_v2_query_scalar_data_af45de',
   'method': 'POST',
   'path': '/api/v2/query/scalar',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Query scalar data across multiple products. Query scalar values (as seen on Query Value, Table, and Toplist widgets). '
              'Multiple data sources are supported with the ability to process the data using formulas and functions.',
   'params': [],
@@ -2702,7 +2709,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
  {'name': 'datadog_v2_query_timeseries_data_c4fdf5',
   'method': 'POST',
   'path': '/api/v2/query/timeseries',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Query timeseries data across multiple products. Query timeseries data across various data sources and process the data by '
              'applying formulas and functions. Datadog recommends using this endpoint over the v1 `/api/v1/query` endpoint for querying '
              'timeseries data.',
@@ -2741,9 +2748,9 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'GET',
   'path': '/api/v2/spans/events',
   'cls': 'restricted_read',
-  'summary': 'Get a list of spans. List endpoint returns spans that match a span search query. [Results are paginated][1]. Use this '
-             'endpoint to see your latest spans. Omit `page[cursor]` for the first page. For subsequent pages, pass the response '
-             '`meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is…',
+  'summary': 'Get a list of spans. List endpoint returns spans that match a span search query. [Results are paginated]. Use this endpoint '
+             'to see your latest spans. Omit `page[cursor]` for the first page. For subsequent pages, pass the response `meta.page.after` '
+             'as `page[cursor]` with the same filters and sort, until no cursor is…',
   'params': [{'py': 'filter_query',
               'wire': 'filter[query]',
               'loc': 'query',
@@ -2752,9 +2759,8 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'The search query, following the [span search '
-                      'syntax](https://docs.datadoghq.com/tracing/trace_explorer/query_syntax/). Reserved fields (`service`, `env`, '
-                      '`version`, `resource_name`, `operation_name`,…'},
+              'desc': 'The search query, following the span search syntax. Reserved fields (`service`, `env`, `version`, `resource_name`, '
+                      '`operation_name`,…'},
              {'py': 'filter_from',
               'wire': 'filter[from]',
               'loc': 'query',
@@ -2808,7 +2814,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'method': 'POST',
   'path': '/api/v2/spans/events/search',
   'cls': 'restricted_read',
-  'summary': 'Search spans. List endpoint returns spans that match a span search query. [Results are paginated][1]. Use this endpoint to '
+  'summary': 'Search spans. List endpoint returns spans that match a span search query. [Results are paginated]. Use this endpoint to '
              'build complex spans filtering and search. Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first). Omit '
              '`page.cursor` for the first page. For subsequent pages, pass the respo…',
   'params': [],
@@ -3322,7 +3328,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'cls': 'restricted_read',
   'summary': 'Get a download URL for an uploaded file. Get a temporary presigned URL to download a file uploaded to a Synthetic test, such '
              "as a file sent in an API test request. Copy the file's existing `bucketKey` unchanged from the test configuration. For API "
-             'request files, use `config.request.files[].bucketKey` from [Get an API test](https://docs.da…',
+             'request files, use `config.request.files[].bucketKey` from Get an API test',
   'params': [{'py': 'public_id',
               'wire': 'public_id',
               'loc': 'path',
@@ -3337,7 +3343,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
  {'name': 'datadog_v2_get_test_file_multipart_presigned_urls_e22cc7',
   'method': 'POST',
   'path': '/api/v2/synthetics/tests/{public_id}/files/multipart-presigned-urls',
-  'cls': 'restricted_read',
+  'cls': 'high_risk',
   'summary': 'Get presigned URLs for uploading a test file. Get presigned URLs for uploading a file to a Synthetic test using multipart '
              'upload. Returns the presigned URLs for each part along with the bucket key that references the file.',
   'params': [{'py': 'public_id',
@@ -3530,7 +3536,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'cls': 'restricted_read',
   'summary': "Get version history of a test. List retained configuration versions for a Synthetic test, newest first. Each item's "
              '`attributes` contains `version_number` and `version_payload_created_at`. To fetch a listed configuration, pass its '
-             '`version_number` to **Get a specific version of a test** (`GetSyntheticsTestVersion`) for the same…',
+             '`version_number` to Get a specific version of a test (`GetSyntheticsTestVersion`) for the same…',
   'params': [{'py': 'public_id',
               'wire': 'public_id',
               'loc': 'path',
@@ -3566,7 +3572,7 @@ OPS = [{'name': 'datadog_v2_list_agent_health_host_issues_77874a',
   'cls': 'restricted_read',
   'summary': 'Get a specific version of a test. Get a specific version of a Synthetic test by its version number. To compare saved '
              'configurations, fetch each version you want to compare. Use the version recorded on the run or the `version_number` returned '
-             'by **Get version history of a test** (`ListSyntheticsTestVersions`) for the same `public_id…',
+             'by Get version history of a test (`ListSyntheticsTestVersions`) for the same `public_id…',
   'params': [{'py': 'public_id',
               'wire': 'public_id',
               'loc': 'path',

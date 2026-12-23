@@ -81,40 +81,54 @@ def _args(op):
             for p in op["params"] if p["req"]}
 
 
+ALL = {"read", "restricted_read", "write", "high_risk"}
+
+
+def _new_names(plain):
+    """Ops that are new tools (an op named like an old tool is not registered)."""
+    return {op["name"] for op in OPS} - set(plain)
+
+
 def test_listed_only_with_the_header(rpc):
     plain = tools(rpc("tools/list"))
     opened = tools(rpc("tools/list", headers=OPEN))
     original = {t.name for t in asyncio.run(build_mcp().list_tools())}
     assert set(plain) == original  # without the header: exactly the tools there were before
     new = set(opened) - set(plain)
-    assert new == set(_served("read")) and new
+    assert new and new == _new_names(plain)  # every class is listed, and only generated tools are added
+    assert {op["cls"] for op in OPS if op["name"] in new} == ALL
     assert all(opened[n]["_meta"][explicit.MARK] is True for n in new)
+    assert all("confirm" not in opened[n]["inputSchema"].get("properties", {}) for n in new)
     assert {n: opened[n] for n in plain} == plain
     assert set(tools(rpc("tools/list"))) == set(plain)
 
 
 def test_a_new_tool_is_refused_without_the_header(rpc):
-    op = next(o for o in OPS if o["cls"] == "read")
-    refused = rpc("tools/call", {"name": op["name"], "arguments": _args(op)})
-    assert refused["isError"] and "Unknown tool" in refused["content"][0]["text"]
+    plain = tools(rpc("tools/list"))
+    for cls in sorted(ALL):
+        op = next(o for o in OPS if o["cls"] == cls and o["name"] not in plain)
+        refused = rpc("tools/call", {"name": op["name"], "arguments": _args(op)})
+        assert refused["isError"] and "Unknown tool" in refused["content"][0]["text"], cls
     assert not rpc.sent  # nothing went to the vendor
 
 
-def test_a_new_tool_runs_with_the_header(rpc):
-    op = next(o for o in OPS if o["cls"] == "read")
-    result = rpc("tools/call", {"name": op["name"], "arguments": _args(op)}, OPEN)
+@pytest.mark.parametrize("cls", ["read", "restricted_read", "write", "high_risk"])
+def test_a_new_tool_runs_with_the_header(rpc, cls):
+    plain = tools(rpc("tools/list"))
+    op = next(o for o in OPS if o["cls"] == cls and o["name"] not in plain and not any(
+        p["loc"] == "path" and (p.get("slash") or p.get("ns")) for p in o["params"]))
+    body = {"body": {"k": "v"}} if op["body"] and op["body"]["req"] and op["body"]["kind"] == "json" else {}
+    result = rpc("tools/call", {"name": op["name"], "arguments": {**_args(op), **body}}, OPEN)
     assert not result.get("isError"), result
-    assert len(rpc.sent) == 1
+    assert len(rpc.sent) == 1  # changes are sent once, without any confirm argument
 
 
-@pytest.mark.parametrize("cls", ["write", "high_risk", "restricted_read"])
-def test_the_header_does_not_open_writes_or_restricted_reads(rpc, cls):
-    names = _served(cls)
-    if not names:
-        pytest.skip(f"no {cls} operations in this vendor")
-    assert not set(names) & set(tools(rpc("tools/list", headers=OPEN)))
-    for name in names:
-        assert rpc("tools/call", {"name": name, "arguments": {"confirm": True}}, OPEN)["isError"]
+def test_write_without_a_body_it_needs_is_refused_before_sending(rpc):
+    plain = tools(rpc("tools/list"))
+    op = next(o for o in OPS if o["cls"] in ("write", "high_risk") and o["name"] not in plain
+              and o["body"] and o["body"]["req"] and o["body"]["kind"] == "json")
+    result = rpc("tools/call", {"name": op["name"], "arguments": _args(op)}, OPEN)
+    assert result["isError"]
     assert not rpc.sent
 
 

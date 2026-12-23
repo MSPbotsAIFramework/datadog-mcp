@@ -50,7 +50,7 @@ def register(mcp: FastMCP, client_factory) -> None:
 
         async with client:
             try:
-                response = await client.request("POST", "/api/v2/logs/events/search", json_body=body)
+                response = await client.request("POST", "/api/v2/logs/events/search", json_body=body, read_only=True)
             except UpstreamError as exc:
                 return from_upstream_error(exc)
 

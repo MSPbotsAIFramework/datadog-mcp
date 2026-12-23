@@ -45,7 +45,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
   'path': '/api/v2/cost/arbitrary_rule',
   'cls': 'write',
   'summary': 'Create custom allocation rule. Create a new custom allocation rule with the specified filters and allocation strategy. '
-             '**Strategy Methods:** - **PROPORTIONAL/EVEN**: Allocates costs proportionally/evenly based on existing costs. Requires: '
+             'Strategy Methods: - PROPORTIONAL/EVEN: Allocates costs proportionally/evenly based on existing costs. Requires: '
              'granularity, allocated_by_tag_keys. Optional: based_on_costs, allocated_by_filters, evaluat…',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data (* = required)', 'ct': 'application/json'},
@@ -55,7 +55,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
   'path': '/api/v2/cost/arbitrary_rule/reorder',
   'cls': 'write',
   'summary': 'Reorder custom allocation rules. Reorder custom allocation rules - Change the execution order of custom allocation rules. '
-             '**Important**: You must provide the **complete list** of all rule IDs in the desired execution order. The API will reorder '
+             'Important: You must provide the complete list of all rule IDs in the desired execution order. The API will reorder '
              'ALL rules according to the provided sequence. Rules are executed in the order specified…',
   'params': [],
   'body': {'kind': 'json', 'req': True, 'desc': 'JSON object with fields: data* (* = required)', 'ct': 'application/json'},
@@ -106,7 +106,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
   'path': '/api/v2/cost/arbitrary_rule/{rule_id}',
   'cls': 'write',
   'summary': 'Update custom allocation rule. Update an existing custom allocation rule with new filters and allocation strategy. '
-             '**Strategy Methods:** - **PROPORTIONAL/EVEN**: Allocates costs proportionally/evenly based on existing costs. Requires: '
+             'Strategy Methods: - PROPORTIONAL/EVEN: Allocates costs proportionally/evenly based on existing costs. Requires: '
              'granularity, allocated_by_tag_keys. Optional: based_on_costs, allocated_by_filters, evaluate_gr…',
   'params': [{'py': 'rule_id',
               'wire': 'rule_id',
@@ -770,7 +770,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Controls the size of the internal tag value search scope. This does **not** restrict the number of example tag '
+              'desc': 'Controls the size of the internal tag value search scope. This does not restrict the number of example tag '
                       'values returned in the response. Defaults to 50, maximum 10000.'}],
   'body': None,
   'oid': 'GetCostTagKey'},
@@ -824,7 +824,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Controls the size of the internal tag search scope. This does **not** restrict the number of tags returned in the '
+              'desc': 'Controls the size of the internal tag search scope. This does not restrict the number of tags returned in the '
                       'response. Defaults to 50, maximum 10000.'}],
   'body': None,
   'oid': 'ListCostTags'},
@@ -840,7 +840,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
  {'name': 'datadog_v2_get_monthly_cost_attribution_e30008',
   'method': 'GET',
   'path': '/api/v2/cost_by_tag/monthly_cost_attribution',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get Monthly Cost Attribution. Get monthly cost attribution by tag across multi-org and single root-org accounts. Cost '
              'Attribution data for a given month becomes available no later than the 19th of the following month. This API endpoint is '
              'paginated. To make sure you receive all records, check if the value of `next_record_id` is…',
@@ -1183,8 +1183,8 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]` for cost beginning this month. **Either start_month '
-                      'or start_date should be specified, but not both.** (start_month cannot go beyond tw…'},
+              'desc': 'Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]` for cost beginning this month. Either start_month '
+                      'or start_date should be specified, but not both. (start_month cannot go beyond tw…'},
              {'py': 'end_month',
               'wire': 'end_month',
               'loc': 'query',
@@ -1202,8 +1202,8 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Datetime in ISO-8601 format, UTC, precise to day: `[YYYY-MM-DD]` for cost beginning this day. **Either start_month '
-                      'or start_date should be specified, but not both.** (start_date cannot go beyond two…'},
+              'desc': 'Datetime in ISO-8601 format, UTC, precise to day: `[YYYY-MM-DD]` for cost beginning this day. Either start_month '
+                      'or start_date should be specified, but not both. (start_date cannot go beyond two…'},
              {'py': 'end_date',
               'wire': 'end_date',
               'loc': 'query',
@@ -1314,7 +1314,7 @@ OPS = [{'name': 'datadog_v2_get_cost_account_filters_caaaa3',
               'item': None,
               'enum': None,
               'csv': False,
-              'desc': 'Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending **before** this hour.'},
+              'desc': 'Datetime in ISO-8601 format, UTC, precise to hour: [YYYY-MM-DDThh] for usage ending before this hour.'},
              {'py': 'filter_include_descendants',
               'wire': 'filter[include_descendants]',
               'loc': 'query',
