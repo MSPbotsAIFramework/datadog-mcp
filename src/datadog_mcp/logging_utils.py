@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextvars
 import json
 import logging
+import re
 import uuid
 from typing import Any
 
@@ -60,6 +61,8 @@ class _JsonFormatter(logging.Formatter):
 def configure_logging(level: int = logging.INFO) -> None:
     """Idempotent -- safe to call every time build_app() runs (tests call it
     repeatedly in one process)."""
+    for name in ("httpx", "httpcore"):  # httpx logs the full request URL at INFO
+        logging.getLogger(name).setLevel(logging.WARNING)
     if logger.handlers:
         return
     handler = logging.StreamHandler()
@@ -67,6 +70,19 @@ def configure_logging(level: int = logging.INFO) -> None:
     logger.addHandler(handler)
     logger.setLevel(level)
     logger.propagate = False
+
+
+# Paths whose segment is itself a secret (public dashboard share token, fleet agent key).
+_SECRET_PATH = re.compile(r"(/api/v\d+/dashboard/public/|/api/v\d+/fleet/agents/)([^/?#]+)")
+
+
+def mask_path(path: str) -> str:
+    """Replace secret path segments with ***."""
+    return _SECRET_PATH.sub(r"\1***", path)
+
+
+def secret_path_values(path: str) -> list[str]:
+    return [m.group(2) for m in _SECRET_PATH.finditer(path)]
 
 
 def log_upstream_call(
@@ -90,7 +106,7 @@ def log_upstream_call(
             "request_id": current_request_id(),
             "tool": tool,
             "method": method,
-            "path": path,
+            "path": mask_path(path),
             "status_code": status_code,
             "latency_ms": round(latency_ms, 1),
             "error_code": error_code,

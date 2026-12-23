@@ -64,6 +64,9 @@ async def test_tools_list_snapshot(mcp) -> None:
     tools = await mcp.list_tools()
     by_name = {t.name: t for t in tools}
 
+    from datadog_mcp.tools.generated_ops import OPS
+
+    assert not (set(by_name) & {o["name"] for o in OPS}), "generated tools must be default-off"
     assert set(by_name) == set(EXPECTED_TOOLS)
     for name, required in EXPECTED_TOOLS.items():
         schema = by_name[name].inputSchema
@@ -310,6 +313,8 @@ async def test_upstream_call_emits_one_structured_log_line_without_credentials()
 
     handler = _Collect()
     datadog_logger.addHandler(handler)
+    datadog_logger.setLevel(logging.INFO)  # earlier tests may leave the shared logger quieter
+    datadog_logger.disabled = False
     token = set_request_id("rid-test-1")
     try:
         client = DatadogClient(
@@ -347,6 +352,8 @@ async def test_upstream_call_log_line_records_mapped_error_code_on_failure() -> 
 
     handler = _Collect()
     datadog_logger.addHandler(handler)
+    datadog_logger.setLevel(logging.INFO)  # earlier tests may leave the shared logger quieter
+    datadog_logger.disabled = False
     try:
 
         async def fake_request(method, url, params=None, json=None):
