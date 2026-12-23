@@ -64,6 +64,9 @@ async def test_tools_list_snapshot(mcp) -> None:
     tools = await mcp.list_tools()
     by_name = {t.name: t for t in tools}
 
+    from datadog_mcp.tools.generated_ops import OPS
+
+    assert not (set(by_name) & {o["name"] for o in OPS}), "generated tools must be default-off"
     assert set(by_name) == set(EXPECTED_TOOLS)
     for name, required in EXPECTED_TOOLS.items():
         schema = by_name[name].inputSchema

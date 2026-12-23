@@ -94,8 +94,10 @@ class DatadogClient:
         path: str,
         *,
         params: dict[str, Any] | None = None,
-        json_body: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
+        json_body: Any = None,
+        headers: dict[str, str] | None = None,
+        **_unused: Any,
+    ) -> Any:
         """Issue one request with bounded retry on 429/5xx, honoring Retry-After.
 
         Every attempt -- plus the backoff sleep before it, plus the sleep
@@ -115,13 +117,15 @@ class DatadogClient:
                     raise UpstreamError(599, "Datadog API call aborted: retry time budget exhausted")
                 try:
                     response = await asyncio.wait_for(
-                        self._client.request(method, path, params=params, json=json_body),
+                        self._client.request(
+                            method, path, params=params, json=json_body, **({} if not headers else {"headers": headers})
+                        ),
                         timeout=remaining,
                     )
                 except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                     last_exc = exc
                     remaining = _MAX_TOTAL_SECONDS - (time.monotonic() - start)
-                    if attempt >= _MAX_RETRIES or remaining <= 0:
+                    if method != "GET" or attempt >= _MAX_RETRIES or remaining <= 0:
                         error_code = UPSTREAM_ERROR
                         raise UpstreamError(599, f"Timeout calling Datadog API: {exc}") from exc
                     await asyncio.sleep(min(_BACKOFF_BASE_SECONDS * (2**attempt), remaining))
@@ -134,9 +138,16 @@ class DatadogClient:
                 if status_code < 400:
                     if not response.content:
                         return {}
-                    return response.json()
+                    try:
+                        return response.json()
+                    except ValueError:
+                        return {"raw_response": response.text[:2000]}
 
-                if status_code in _RETRY_STATUS_CODES and attempt < _MAX_RETRIES:
+                if (
+                    status_code in _RETRY_STATUS_CODES
+                    and (method == "GET" or status_code == 429)
+                    and attempt < _MAX_RETRIES
+                ):
                     remaining = _MAX_TOTAL_SECONDS - (time.monotonic() - start)
                     if remaining <= 0:
                         error_code = from_status_code(status_code, "").code

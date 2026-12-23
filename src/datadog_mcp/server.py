@@ -17,6 +17,7 @@ section 1.3 / 3.3 / 7):
 from __future__ import annotations
 
 import contextvars
+from typing import Any
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
@@ -27,6 +28,7 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from datadog_mcp.tools import explicit
 from datadog_mcp.config import settings
 from datadog_mcp.api_client import DatadogClient
 from datadog_mcp.logging_utils import configure_logging, new_request_id, reset_request_id, set_request_id
@@ -137,7 +139,7 @@ class CredentialsMiddleware:
             _credentials.reset(token)
 
 
-def build_mcp() -> FastMCP:
+def build_mcp(check_grant=None) -> FastMCP:
     mcp = FastMCP(
         "datadog-mcp",
         instructions=INSTRUCTIONS,
@@ -156,6 +158,31 @@ def build_mcp() -> FastMCP:
     reviewed.register(mcp, client_factory)
     pages.register(mcp, client_factory)
 
+    from datadog_mcp.tools import generated
+
+    class _GeneratedClient:
+        """Closes the request-scoped DatadogClient after each spec-generated call."""
+
+        def __init__(self, name: str) -> None:
+            self._name = name
+
+        async def request(self, method: str, path: str, **kwargs: Any) -> Any:
+            async with client_factory(self._name) as client:
+                return await client.request(method, path, **kwargs)
+
+    def generated_factory():
+        try:
+            current_credentials()
+        except Exception:  # noqa: BLE001 - no credentials in context -> tools answer not_configured
+            return None
+        return _GeneratedClient("datadog_generated")
+
+    generated.register(mcp, generated_factory, check_grant=check_grant)
+
+    from datadog_mcp.tools_v2 import generated as generated_v2
+
+    generated_v2.register(mcp, generated_factory, check_grant=check_grant)  # API v2 tools (T-725), same grant gate
+
     return mcp
 
 
@@ -166,7 +193,7 @@ async def health(_request) -> JSONResponse:
 
 def build_app() -> Starlette:
     configure_logging()
-    mcp = build_mcp()
+    mcp = build_mcp(check_grant=explicit.opened)
     mcp_asgi_app = mcp.streamable_http_app()  # creates mcp.session_manager as a side effect
 
     @asynccontextmanager
